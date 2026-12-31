@@ -18,7 +18,9 @@
 .hero div{position:absolute;z-index:1;left:0;right:0;bottom:0;max-width:640px;margin:auto;padding:0 16px 20px}
 .hero p{font-size:17px}
 .hero h1{font-size:40px;line-height:1.2;font-weight:800;letter-spacing:-.03em}
-#vPick h2{font-size:22px;margin:22px 0 12px;scroll-margin-top:10px}
+#vPick .wrap{padding-top:10px}
+.adm{display:block;width:fit-content;margin-left:auto;padding:9px 18px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--sky2);font-weight:700;font-size:16px;text-decoration:none}
+#vPick h2{font-size:22px;margin:12px 0 12px;scroll-margin-top:10px}
 .two{display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr);gap:12px;align-items:start}
 .left{display:grid;gap:6px}
 .cl{min-height:50px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:17px;line-height:1.25;text-align:left;overflow-wrap:anywhere}
@@ -85,6 +87,7 @@ dialog h2{font-size:23px;margin-bottom:8px;line-height:1.35}dialog p{margin-bott
 <main id="vPick">
   <header class="hero"><div><p>서울동부교회 안식일학교</p><h1>시대의 소망 듣기</h1></div></header>
   <div class="wrap">
+    <a class="adm" href="admin.html">관리자</a>
     <div class="kakao" id="kakao" hidden><p>카카오톡 안에서는 화면이 꺼지면 소리가 끊길 수 있습니다.</p><button class="link" id="kakaoGo">인터넷 브라우저로 열기</button></div>
     <div id="pickBody"><p class="mut" style="margin-top:20px">이름 명단을 불러오고 있습니다.</p></div>
   </div>
