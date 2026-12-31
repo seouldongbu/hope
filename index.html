@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f3f74">
+<title>시대의 소망 듣기 · 서울동부교회 안식일학교</title>
+<meta property="og:title" content="시대의 소망 듣기">
+<meta property="og:description" content="서울동부교회 안식일학교 · 이름을 누르고 매주 1장부터 차례로 들어 보세요">
+<meta property="og:image" content="church.jpg">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+/* 첫 화면 */
+.hero{position:relative;height:min(40vh,360px);background:#3f7fc4 url(church.jpg) 50% 12%/cover;color:#fff}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,32,62,0) 40%,rgba(9,32,62,.88))}
+.hero div{position:absolute;z-index:1;left:0;right:0;bottom:0;max-width:640px;margin:auto;padding:0 16px 20px}
+.hero p{font-size:17px}
+.hero h1{font-size:40px;line-height:1.2;font-weight:800;letter-spacing:-.03em}
+#vPick h2{font-size:22px;margin:22px 0 12px;scroll-margin-top:10px}
+.two{display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr);gap:12px;align-items:start}
+.left{display:grid;gap:6px}
+.cl{min-height:50px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:17px;line-height:1.25;text-align:left;overflow-wrap:anywhere}
+.cl[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:#fff}
+.right{min-height:240px;padding:12px;border-radius:12px;background:var(--pale)}
+.cn{display:block;margin-bottom:8px;font-size:19px;line-height:1.3}
+.right .in{min-height:52px;padding:8px 12px;font-size:18px}
+.names{display:grid;gap:7px;margin-top:10px}
+.names .btn{padding:10px;font-size:18px;line-height:1.35}
+@media(min-width:560px){.names{grid-template-columns:1fr 1fr}.names .btn{grid-column:1/-1}}
+.pick{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:52px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:20px;text-align:left}
+.pick small{font-weight:400;font-size:15px;color:var(--mut)}
+.kakao{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--pale)}
+/* 내 진도 */
+.who{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.who h1{font-size:24px}
+.score{display:flex;align-items:baseline;gap:10px;margin:14px 0 8px}
+.score b{font-size:58px;line-height:1;font-weight:800;letter-spacing:-.04em;color:var(--sky2)}
+#next{margin:22px 0 0}
+#rest{margin-top:20px;padding:16px;border-radius:12px;background:var(--pale);font-weight:700}
+#vHome h2{font-size:21px;margin-top:30px}
+.grid.big{grid-template-columns:repeat(3,1fr)}.grid.big .ch{min-height:92px;font-size:28px}.grid.big .ch small{font-size:16px}
+#secNext{margin-top:30px;border-top:1px solid var(--line)}
+#secNext summary{padding:16px 0;font-weight:700;font-size:19px;cursor:pointer}
+#plan{list-style:none;margin:0;padding:0}
+#plan li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px;margin-top:12px}
+.ch{position:relative;min-height:70px;padding:6px 2px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-weight:800;font-size:21px;line-height:1.25;overflow:hidden}
+.ch small{display:block;font-weight:400;font-size:14px;color:var(--mut)}
+.ch.done{background:var(--sky);border-color:var(--sky);color:#fff}.ch.done small{color:#fff}
+.ch.part{border-color:var(--sky)}
+.ch.part::after{content:"";position:absolute;left:0;bottom:0;height:7px;width:var(--p);background:var(--sky)}
+/* 듣는 화면 */
+#vPlay{min-height:100vh;min-height:100dvh;background:var(--sky2);color:#fff}
+#vPlay .wrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.now{flex:1;display:flex;flex-direction:column;justify-content:center}
+.now p{font-size:20px}
+.now h1{font-size:92px;line-height:1.05;font-weight:800;letter-spacing:-.05em;margin:4px 0 26px}
+.now .bar{background:rgba(255,255,255,.25);height:14px;border-radius:7px}.now .bar i{background:#fff}
+.time{display:flex;justify-content:space-between;margin-top:10px;font-size:19px}
+#state{margin-top:26px;min-height:62px;font-size:19px}
+#vPlay .btn{border-color:#fff}
+#vPlay .btn.quiet{background:none;color:#fff}
+#vPlay input[type=range]{width:100%;height:40px;accent-color:#fff}
+.replay{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.replay .btn{margin:0;padding:10px 4px}
+/* 다 들은 화면 */
+#vDone .wrap{text-align:center;padding-top:44px}
+#vDone h1{font-size:28px}
+.ring{position:relative;width:230px;height:230px;margin:30px auto 18px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:18}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font-size:54px;line-height:1.1;font-weight:800;letter-spacing:-.04em}
+#vDone p{margin-bottom:26px}
+/* 확인 창 */
+dialog{width:min(92vw,420px);border:0;border-radius:16px;padding:24px 20px 20px;color:var(--ink)}
+dialog::backdrop{background:rgba(9,32,62,.6)}
+dialog h2{font-size:23px;margin-bottom:8px;line-height:1.35}dialog p{margin-bottom:20px}
+</style>
+</head>
+<body>
+
+<main id="vPick">
+  <header class="hero"><div><p>서울동부교회 안식일학교</p><h1>시대의 소망 듣기</h1></div></header>
+  <div class="wrap">
+    <div class="kakao" id="kakao" hidden><p>카카오톡 안에서는 화면이 꺼지면 소리가 끊길 수 있습니다.</p><button class="link" id="kakaoGo">인터넷 브라우저로 열기</button></div>
+    <div id="pickBody"><p class="mut" style="margin-top:20px">이름 명단을 불러오고 있습니다.</p></div>
+  </div>
+</main>
+
+<main id="vHome" hidden><div class="wrap">
+  <div class="who"><h1 id="hName"></h1><button class="link" id="change">이름 바꾸기</button></div>
+  <div class="score"><b id="hPct"></b><span id="hCnt"></span></div>
+  <div class="bar"><i id="hBar"></i></div>
+  <p class="err" id="hPend" hidden style="margin-top:12px">다 들은 기록이 아직 저장되지 않았습니다. 인터넷에 연결되면 자동으로 저장됩니다.</p>
+  <button class="btn pri" id="next"></button>
+  <p id="rest" hidden></p>
+  <div id="secNow"><h2 id="wkT"></h2><p class="mut" id="wkD"></p><div class="grid big" id="gNow"></div></div>
+  <div id="secPast"><h2>지난 장</h2><p class="mut">놓친 장도 언제든 들을 수 있습니다. 파란색은 다 들은 장입니다.</p><div class="grid" id="gPast"></div></div>
+  <details id="secNext"><summary>앞으로 열리는 장</summary><ol id="plan"></ol></details>
+</div></main>
+
+<main id="vPlay" hidden><div class="wrap">
+  <div class="now">
+    <p id="pTitle">시대의 소망</p>
+    <h1 id="pCh"></h1>
+    <div class="bar" id="pBarBox"><i id="pBar"></i></div>
+    <input type="range" id="seek" min="0" step="1" hidden aria-label="듣는 위치">
+    <div class="time"><span id="pCur">0:00</span><span id="pLeft"></span></div>
+    <p id="state" role="status"></p>
+  </div>
+  <button class="btn" id="resume" hidden>이어서 듣기</button>
+  <div class="replay" id="replay" hidden><button class="btn quiet" id="back15">15초 뒤로</button><button class="btn" id="toggle">멈춤</button><button class="btn quiet" id="fwd15">15초 앞으로</button></div>
+  <button class="btn quiet" id="leave">그만 듣고 나가기</button>
+</div></main>
+
+<main id="vDone" hidden><div class="wrap">
+  <h1 id="dTitle"></h1>
+  <div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" stroke="#cfe0f1"/><circle id="dArc" cx="100" cy="100" r="88" stroke="#1c5fa6" stroke-dasharray="553" stroke-dashoffset="553"/></svg><div><b id="dPct"></b><span id="dCnt"></span></div></div>
+  <p id="dMsg"></p>
+  <button class="btn pri" id="dNext"></button>
+  <button class="btn" id="dHome">내 진도 보기</button>
+</div></main>
+
+<dialog id="ask"><h2 id="askT"></h2><p id="askP"></p><button class="btn pri" id="askY"></button><button class="btn" id="askN"></button></dialog>
+<div id="msg" role="status" hidden></div>
+<audio id="au" preload="auto"></audio>
+
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+const $ = id => document.getElementById(id), au = $('au');
+const VIEWS = ['vPick', 'vHome', 'vPlay', 'vDone'];
+let R = null, me = null, P = null;   // 명단, 나, 지금 듣는 장
+const store = { get(k) { try { return JSON.parse(localStorage.getItem('sm_' + k)); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem('sm_' + k) : localStorage.setItem('sm_' + k, JSON.stringify(v)); } catch (e) {} } };
+const mm = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+const mins = s => Math.max(1, Math.round(s / 60)) + '분';
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+function show(v) { VIEWS.forEach(x => $(x).hidden = x !== v); scrollTo(0, 0); }
+let mt; function toast(t) { $('msg').textContent = t; $('msg').hidden = false; clearTimeout(mt); mt = setTimeout(() => $('msg').hidden = true, 4500); }
+function ask(t, p, y, n) {
+  return new Promise(ok => {
+    $('askT').textContent = t; $('askP').textContent = p; $('askY').textContent = y; $('askN').textContent = n;
+    const d = $('ask'), end = v => { d.oncancel = null; if (d.open) d.close(); ok(v); };
+    $('askY').onclick = () => end(true); $('askN').onclick = () => end(false); d.oncancel = e => { e.preventDefault(); end(false); };
+    if (d.open) d.close(); d.showModal();
+  });
+}
+
+/* ---------- 이름 고르기 ---------- */
+async function loadRoster() { if (!R) { const r = await api({ a: 'roster' }); r.skew = r.now - Date.now(); R = r; } }
+async function loadPick() {
+  show('vPick');
+  try { await loadRoster(); drawClasses(); }
+  catch (e) { const b = $('pickBody'); b.replaceChildren(el('p', 'err', e.message)); const r = el('button', 'btn pri', '다시 불러오기'); r.style.marginTop = '14px'; r.onclick = loadPick; b.append(r); }
+}
+let cur = null;                      // 지금 고른 반
+function drawClasses() {
+  const b = $('pickBody'), h = el('h2', '', '반을 누르고 이름을 고르세요'), two = el('div', 'two'), L = el('div', 'left'), N = el('div', 'right');
+  L.append(...R.classes.map(c => {
+    const x = el('button', 'cl', c.name); x.setAttribute('aria-pressed', 'false');
+    x.onclick = () => { L.querySelectorAll('button').forEach(y => y.setAttribute('aria-pressed', y === x)); cur = c; drawNames(c, N); h.scrollIntoView({ behavior: 'smooth' }); };
+    return x;
+  }));
+  N.append(el('p', 'mut', '왼쪽에서 우리 반을 누르면 여기에 이름이 나옵니다.'));
+  two.append(L, N); b.replaceChildren(h, two);
+}
+function drawNames(c, box) {
+  const f = el('form'), q = el('input', 'in'), g = el('div', 'names');
+  q.placeholder = '이름 적기'; q.setAttribute('aria-label', c.name + ' 이름 적기'); q.autocomplete = 'off'; q.maxLength = 20; q.enterKeyHint = 'go';
+  const key = x => x.replace(/\s/g, '').toLowerCase();
+  const same = () => c.members.find(m => key(m.name) === key(q.value));
+  const draw = () => {
+    const t = key(q.value), hit = c.members.filter(m => key(m.name).includes(t));
+    g.replaceChildren(...hit.map(m => { const x = el('button', 'pick', m.name); x.type = 'button'; if (m.role !== '반원' && m.role !== '직접 입력') x.append(el('small', '', m.role)); x.onclick = () => choose(m); return x; }));
+    if (t.length > 1 && !same()) { const x = el('button', 'btn pri', q.value.trim() + ' 이름으로 들어가기'); x.type = 'submit'; g.append(x); }
+  };
+  q.oninput = draw;
+  f.onsubmit = e => { e.preventDefault(); const m = same(); if (m) choose(m); else if (key(q.value).length > 1) joinAs(c, q.value.trim()); else toast('이름을 두 글자 이상 적어 주세요.'); };
+  f.append(el('strong', 'cn', c.name), q, g); box.replaceChildren(f); draw();
+}
+async function joinAs(c, name) {
+  const k = name.replace(/\s/g, ''), o = R.classes.filter(x => x !== c && x.members.some(m => m.name === k)).map(x => x.name);
+  const p = o.length ? '같은 이름이 ' + o.join(', ') + '에 있습니다. 본인이면 아니요를 누르고 그 반에서 이름을 골라 주세요.' : c.name + ' 명단에 없는 이름입니다. 맞으면 새로 추가됩니다.';
+  if (!await ask(name + ' 님 맞으세요?', p, '네, 새로 추가합니다', '아니요')) return;
+  try { const r = await api({ a: 'join', cls: c.name, name }); R = null; await enter(r.id); } catch (e) { toast(e.message); }
+}
+async function choose(m) {
+  if (await ask(m.name + ' 님 맞으세요?', '듣는 기록이 이 이름으로 저장됩니다.', '네, 맞습니다', '아니요')) enter(m.id);
+}
+async function enter(id) {
+  try {
+    await loadRoster();
+    await flush();
+    me = await api({ a: 'me', id }); store.set('id', id);
+    const p = store.get('pend'); if (p && p.id === id) me.rec[p.ch] = [R.dur[p.ch - 1], 1];
+    home();
+  } catch (e) { if (e.server) store.set('id', null); await loadPick(); toast(e.message); }
+}
+
+/* ---------- 내 진도 ---------- */
+const isDone = n => !!(me.rec[n] && me.rec[n][1]);
+const doneCnt = () => Object.values(me.rec).filter(r => r[1]).length;
+const pct = () => { const p = doneCnt() / R.dur.length * 100; return (p > 0 && p < 100 ? p.toFixed(1) : Math.round(p)) + '%'; };
+function posOf(n) {
+  if (!me.resume) return 0;
+  const l = store.get('pos_' + me.id + '_' + n) || 0;
+  return Math.min(Math.max(l, me.rec[n] ? me.rec[n][0] : 0), R.dur[n - 1] - 3);
+}
+/* 주별 공개: 매주 정해진 장이 1장부터 차례로 열림 */
+const WK = 7 * 864e5, clock = () => Date.now() + R.skew;
+const kday = t => { const d = new Date(t + 9 * 36e5); return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일'; };
+const weekNo = () => Math.min(Math.floor((clock() - R.start) / WK) + 1, R.weeks.length);   // 시작 전이면 0 이하
+const upto = w => R.weeks.slice(0, Math.max(0, w)).reduce((a, b) => a + b, 0);
+const openCnt = () => upto(weekNo());
+const nextOpen = () => { const w = Math.max(0, weekNo()); return w < R.weeks.length ? (w ? '다음 장은 ' : '1장은 ') + kday(R.start + w * WK) + ' 안식일에 열립니다.' : ''; };
+function nextCh(from) {
+  const N = openCnt(); if (from > N) from = 1;
+  for (let i = 0; i < N; i++) { const n = (from - 1 + i) % N + 1; if (!isDone(n)) return n; }
+  return 0;
+}
+function nextLabel(n) { return posOf(n) > 5 ? n + '장 이어서 듣기' : n + '장 듣기 (' + mins(R.dur[n - 1]) + ')'; }
+function home() {
+  P = null; show('vHome');
+  $('hName').textContent = me.name + ' 님'; $('hPct').textContent = pct();
+  $('hCnt').textContent = R.dur.length + '장 중 ' + doneCnt() + '장 들음'; $('hBar').style.width = pct();
+  $('hPend').hidden = !store.get('pend');
+  drawWeeks();
+  const n = nextCh(1); $('next').hidden = !n; if (n) { $('next').textContent = nextLabel(n); $('next').onclick = () => play(n); }
+  $('rest').hidden = !!n || doneCnt() === R.dur.length;
+  $('rest').textContent = (openCnt() ? '지금까지 열린 장을 모두 들으셨습니다. ' : '') + nextOpen();
+}
+function drawWeeks() {
+  const w = weekNo(), a = upto(w - 1), z = openCnt(), t = R.start + (w - 1) * WK;
+  const range = (x, y) => Array.from({ length: y - x }, (_, i) => tile(x + i + 1));
+  $('secNow').hidden = w < 1; $('secPast').hidden = !a; $('secNext').hidden = w >= R.weeks.length;
+  if (w > 0) { $('wkT').textContent = '이번 주에 들을 장'; $('wkD').textContent = w + '주차 · ' + kday(t) + '부터 ' + kday(t + 6 * 864e5) + '까지'; $('gNow').replaceChildren(...range(a, z)); }
+  $('gPast').replaceChildren(...range(0, a));
+  $('plan').replaceChildren(...R.weeks.slice(Math.max(0, w)).map((k, i) => { const v = Math.max(0, w) + i, f = upto(v) + 1, l = el('li'); l.append(el('span', '', kday(R.start + v * WK)), el('b', '', f + '~' + (f + k - 1) + '장')); return l; }));
+}
+function tile(n) {
+  const s = R.dur[n - 1], d = isDone(n), p = d ? 0 : posOf(n), b = el('button', 'ch' + (d ? ' done' : p > 5 ? ' part' : ''), n);
+  b.append(el('small', '', d ? '들음' : mins(s)));
+  b.setAttribute('aria-label', n + '장, ' + mins(s) + (d ? ', 다 들음' : p > 5 ? ', 듣다가 멈춤' : ''));
+  if (p > 5) b.style.setProperty('--p', p / s * 100 + '%');
+  b.onclick = () => play(n); return b;
+}
+$('change').onclick = () => { store.set('id', null); me = null; loadPick(); };
+
+/* ---------- 듣기 ---------- */
+function play(ch) {
+  const again = isDone(ch), pos = again ? 0 : posOf(ch), dur = R.dur[ch - 1];
+  P = { ch, again, dur, last: pos, t: Date.now(), ready: false, from: pos, sid: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), acked: again, sent: Date.now() };
+  show('vPlay'); history.pushState({ play: 1 }, '');
+  $('pCh').textContent = ch + '장'; $('pTitle').textContent = '시대의 소망' + (again ? ' · 다시 듣기' : '');
+  $('replay').hidden = !again; $('seek').hidden = !again; $('pBarBox').hidden = again; $('resume').hidden = true;
+  $('leave').textContent = again ? '나가기' : '그만 듣고 나가기';
+  $('seek').max = dur; state('소리를 불러오고 있습니다.'); paint(pos);
+  load(pos); if (!again) begin(P);
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: '시대의 소망 ' + ch + '장', artist: '서울동부교회 안식일학교', artwork: [{ src: 'icon.png', sizes: '192x192', type: 'image/png' }] });
+    // 잠금 화면·이어폰의 멈춤·건너뛰기 버튼을 쓰지 않음 (다시 듣기는 허용)
+    const set = (k, f) => { try { navigator.mediaSession.setActionHandler(k, f); } catch (e) {} };
+    set('play', () => au.play()); set('pause', again ? () => au.pause() : () => {}); set('stop', () => {});
+    ['seekbackward', 'seekforward', 'seekto', 'previoustrack', 'nexttrack'].forEach(k => set(k, again ? null : () => {}));
+  }
+}
+function load(pos) {
+  P.ready = false; P.last = pos; P.t = Date.now();
+  au.src = 'audio/' + String(P.ch).padStart(2, '0') + '.mp3' + (pos > 1 ? '#t=' + pos : '');
+  au.playbackRate = 1; tryPlay();
+}
+function tryPlay() { P.t = Date.now(); const p = au.play(); if (p) p.catch(e => { if (P && e.name === 'NotAllowedError') stopped('아래 단추를 누르면 듣기가 시작됩니다.'); }); }
+function state(t) { $('state').textContent = t; }
+function stopped(t) { state(t); if (!P.again) $('resume').hidden = false; }
+function paint(c) {
+  $('pCur').textContent = mm(c); $('pLeft').textContent = '남은 시간 ' + mm(P.dur - c);
+  $('pBar').style.width = Math.min(100, c / P.dur * 100) + '%'; if (P.again) $('seek').value = c;
+}
+async function begin(p) {           // 서버에 "듣기 시작"을 알림. 연결이 안 되면 기록할 수 없으니 멈춤
+  for (let i = 0; i < 3 && P === p; i++) {
+    try {
+      await flush();
+      const r = await api({ a: 'start', id: me.id, ch: p.ch, sid: p.sid, pos: Math.floor(p.from) });
+      p.acked = true; p.sent = Date.now(); if (r.done) me.rec[p.ch] = [p.dur, 1]; return;
+    } catch (e) { p.err = e.message; await new Promise(r => setTimeout(r, 2500)); }
+  }
+  if (P === p) { p.fail = true; au.pause(); stopped('듣기 기록을 시작하지 못했습니다. ' + p.err); }
+}
+async function beat(opt) {
+  const p = P; if (!p || p.again || !p.acked) return;
+  p.sent = Date.now();
+  try {
+    const r = await api({ a: 'save', id: me.id, ch: p.ch, sid: p.sid, pos: Math.floor(p.last) }, opt);
+    if (r.other && P === p) { p.fail = true; au.pause(); stopped('같은 이름으로 다른 곳에서 듣기를 시작해서 멈췄습니다.'); }
+  } catch (e) { /* 다음 번에 다시 보냄 */ }
+}
+au.onloadedmetadata = () => { if (P && P.last > 1 && Math.abs(au.currentTime - P.last) > 2) au.currentTime = P.last; };
+au.onplaying = () => { if (!P) return; P.t = Date.now(); $('resume').hidden = true; $('toggle').textContent = '멈춤'; state(P.again ? '' : '끝까지 들으면 진도에 저장됩니다. 화면을 꺼도 계속 나옵니다.'); };
+au.onwaiting = () => { if (P && !au.ended) state('소리를 불러오고 있습니다.'); };
+au.onratechange = () => { if (au.playbackRate !== 1) au.playbackRate = 1; };
+au.onpause = () => {
+  if (!P || au.ended) return;
+  $('toggle').textContent = '듣기';
+  if (!P.again && !P.fail && !$('vPlay').hidden) { stopped('듣기가 멈췄습니다. 멈춘 곳부터 이어집니다.'); beat(); }
+};
+au.onerror = () => { if (P && au.getAttribute('src')) { P.broken = true; stopped('소리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'); if (P.again) $('resume').hidden = false; } };
+au.ontimeupdate = () => {
+  if (!P) return; const c = au.currentTime, now = Date.now();
+  if (P.again) { P.last = c; return paint(c); }
+  if (!P.ready) { if (c < P.last - 2) return; P.ready = true; }
+  if (c > P.last + (now - P.t) / 1000 + 3) { au.currentTime = P.last; return; }  // 건너뛰기 되돌리기
+  if (c > P.last) P.last = c;
+  P.t = now; paint(P.last);
+  if (Math.floor(c) % 5 === 0) store.set('pos_' + me.id + '_' + P.ch, Math.floor(P.last));
+  if (now - P.sent > 60000) beat();
+};
+au.onended = () => {
+  if (!P) return; if (P.again) { state('다 들었습니다.'); $('toggle').textContent = '듣기'; return; }
+  if (P.last < P.dur * 0.97) return load(P.last);
+  finish();
+};
+async function finish() {
+  const p = P; P = null;
+  store.set('pend', { id: me.id, ch: p.ch, sid: p.sid, pos: p.dur }); store.set('pos_' + me.id + '_' + p.ch, null);
+  me.rec[p.ch] = [p.dur, 1]; doneView(p.ch);
+  const r = await flush();
+  if (r && !r.done) { me.rec[p.ch] = [r.pos, 0]; $('vDone').hidden || home(); toast(p.ch + '장 기록을 확인하지 못했습니다. 이어서 들어 주세요.'); }
+  else if (!r) toast('인터넷에 연결되면 기록이 저장됩니다.');
+}
+let flushing = null;
+function flush() {                 // 다 들었지만 저장 못 한 기록 보내기
+  const q = store.get('pend'); if (!q) return Promise.resolve(null);
+  return flushing || (flushing = (async () => {
+    for (let i = 0; i < 3; i++) {
+      try { const r = await api({ a: 'save', id: q.id, ch: q.ch, sid: q.sid, pos: q.pos, done: 1 }); store.set('pend', null); $('hPend').hidden = true; return r; }
+      catch (e) { if (i < 2) await new Promise(r => setTimeout(r, 1500)); }
+    }
+    return null;
+  })().finally(() => flushing = null));
+}
+addEventListener('online', flush);
+function doneView(ch) {
+  show('vDone'); const n = nextCh(ch + 1), all = doneCnt() === R.dur.length;
+  $('dTitle').textContent = all ? '87장을 모두 들으셨습니다' : ch + '장을 다 들으셨습니다';
+  $('dPct').textContent = pct(); $('dCnt').textContent = doneCnt() + ' / ' + R.dur.length + '장';
+  $('dMsg').textContent = all ? me.name + ' 님, 끝까지 들으시느라 수고하셨습니다.' : me.name + ' 님의 진도율입니다. ' + (n ? '' : '지금까지 열린 장을 모두 들으셨습니다. ' + nextOpen());
+  $('dNext').hidden = !n; if (n) { $('dNext').textContent = nextLabel(n); $('dNext').onclick = () => play(n); }
+  $('dArc').style.strokeDashoffset = 553 * (1 - doneCnt() / R.dur.length);
+}
+$('dHome').onclick = home;
+$('resume').onclick = () => {
+  $('resume').hidden = true;
+  if (P.fail) { P.fail = false; P.acked = P.again; P.from = P.last; P.sid += 'r'; if (!P.again) begin(P); }
+  if (P.broken || au.error) { P.broken = false; load(P.last); } else tryPlay();
+};
+$('toggle').onclick = () => au.paused ? au.play() : au.pause();
+$('back15').onclick = () => { au.currentTime = Math.max(0, au.currentTime - 15); };
+$('fwd15').onclick = () => { au.currentTime = Math.min(P.dur, au.currentTime + 15); };
+$('seek').oninput = e => { au.currentTime = +e.target.value; };
+async function leave() {
+  const p = P; if (!p) return home();
+  if (!p.again && !await ask('그만 들을까요?', p.ch + '장을 끝까지 들어야 진도에 저장됩니다.' + (me.resume ? ' 다음에 멈춘 곳부터 이어 들을 수 있습니다.' : ' 다음에는 처음부터 다시 들어야 합니다.'), '계속 듣기', '나가기') === false) return;
+  if (P !== p) return;             // 묻는 사이에 다 들음
+  if (!p.again) { store.set('pos_' + me.id + '_' + p.ch, Math.floor(p.last)); me.rec[p.ch] = [Math.floor(p.last), 0]; beat(); }
+  P = null; au.pause(); au.removeAttribute('src'); au.load(); home();
+}
+$('leave').onclick = leave;
+addEventListener('popstate', () => { if (P) { if (!P.again) history.pushState({ play: 1 }, ''); leave(); } else if (me && $('vHome').hidden) home(); });
+addEventListener('pagehide', () => { if (P && !P.again) { store.set('pos_' + me.id + '_' + P.ch, Math.floor(P.last)); beat({ keepalive: true }); } });
+
+if (/KAKAOTALK/i.test(navigator.userAgent)) { $('kakao').hidden = false; $('kakaoGo').onclick = () => location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); }
+store.get('id') ? enter(store.get('id')) : loadPick();
+</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>관리자 · 시대의 소망 듣기</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+.wrap{max-width:860px}
+#login{max-width:420px;padding-top:14vh}
+#login h1{font-size:28px;margin-bottom:4px}
+#login form{margin-top:24px;display:grid;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.top h1{font-size:26px;line-height:1.3}
+.top .mut{font-size:15px}
+.nav{display:flex;gap:16px;white-space:nowrap}
+.sum{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:0;margin:22px 0 30px;border-top:3px solid var(--ink);border-bottom:1px solid var(--line)}
+.sum div{padding:14px 12px 14px 0}
+.sum span{display:block;font-size:15px;color:var(--mut)}
+.sum b{white-space:nowrap;font-size:28px;line-height:1.25;letter-spacing:-.03em}
+.sum div:first-child b{font-size:44px;color:var(--sky2);line-height:1.05}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.head h2{font-size:21px}
+.seg{display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:8px 12px;font-size:16px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--sky);color:#fff;font-weight:700}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+summary{list-style:none;cursor:pointer;padding:14px 16px}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:var(--pale);border-radius:12px}
+.r1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.r1 strong{font-size:19px}.r1 b{font-size:22px}
+.sub{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:8px;font-size:15px;color:var(--mut)}
+.tbl{overflow-x:auto;padding:0 16px 14px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{font-size:14px;color:var(--mut);font-weight:400;text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 8px 11px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td .bar{width:100%;min-width:56px;height:9px}
+td small{color:var(--mut);font-size:14px}
+.n{text-align:right}
+.nm{border:0;background:none;padding:0;min-height:28px;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--track);text-align:left}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:3px;white-space:normal;padding:2px 0 6px}
+.cells i{font-style:normal;text-align:center;font-size:14px;padding:5px 0;border-radius:5px;border:1px solid var(--line);color:var(--mut)}
+.cells i.d{background:var(--sky);border-color:var(--sky);color:#fff}
+.cells i.p{border:2px solid var(--sky);color:var(--sky2);padding:4px 0}
+.note{font-size:15px;margin-top:18px}
+@media(max-width:560px){.sum{grid-template-columns:1fr 1fr 1fr}.sum div:first-child{grid-column:1/-1;border-bottom:1px solid var(--line)}.sum b{font-size:24px}.hide{display:none}}
+@media print{.nav,.seg{display:none}details{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main class="wrap" id="login">
+  <h1>관리자 페이지</h1><p class="mut">시대의 소망 듣기 진도 통계</p>
+  <form id="f"><input class="in" id="pw" type="password" inputmode="numeric" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호"><button class="btn pri" id="go">들어가기</button><p class="err" id="err" role="alert"></p></form>
+</main>
+
+<main class="wrap" id="main" hidden>
+  <div class="top"><div><h1>듣기 진도율</h1><p class="mut" id="when"></p></div><div class="nav"><button class="link" id="ref">새로고침</button><button class="link" id="out">나가기</button></div></div>
+  <div class="sum" id="sum"></div>
+  <div class="head"><h2>소그룹별 진도율</h2><div class="seg"><button id="byO" aria-pressed="true">반 순서</button><button id="byP" aria-pressed="false">진도 순</button></div></div>
+  <div id="list"></div>
+  <p class="mut note">반을 누르면 반원별 진도가, 이름을 누르면 들은 장이 나옵니다. 진도율은 87장 가운데 끝까지 들은 장의 비율이고, 반 진도율은 반원 전체의 평균입니다. '열린 장 기준'은 지금까지 열린 장 가운데 들은 비율이라, 100%면 계획대로 듣고 있는 것입니다. 두 반에 있는 분은 양쪽 반에 나오지만 전체 통계에는 한 번만 셉니다.</p>
+</main>
+<div id="msg" role="status" hidden></div>
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+const $ = i => document.getElementById(i);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const f1 = x => (x > 0 && x < 100 ? x.toFixed(1) : Math.round(x)) + '%';
+const day = t => { if (!t) return '-'; const d = new Date(t); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; };
+let D = null, order = 'o', pw = sessionStorage.getItem('sm_pw') || '';
+const open = new Set();
+
+async function load() {
+  D = await api({ a: 'admin', pw });
+  sessionStorage.setItem('sm_pw', pw); $('login').hidden = true; $('main').hidden = false; draw();
+}
+$('f').onsubmit = async e => {
+  e.preventDefault(); pw = $('pw').value.trim(); $('err').textContent = ''; $('go').disabled = true; $('go').textContent = '확인하고 있습니다';
+  try { await load(); $('pw').value = ''; } catch (x) { $('err').textContent = x.message; }
+  $('go').disabled = false; $('go').textContent = '들어가기';
+};
+$('ref').onclick = async () => { $('ref').textContent = '불러오는 중'; try { await load(); } catch (x) { $('msg').textContent = x.message; $('msg').hidden = false; setTimeout(() => $('msg').hidden = true, 4000); } $('ref').textContent = '새로고침'; };
+$('out').onclick = () => { sessionStorage.removeItem('sm_pw'); location.reload(); };
+$('byO').onclick = () => sort('o'); $('byP').onclick = () => sort('p');
+function sort(o) { order = o; $('byO').setAttribute('aria-pressed', o === 'o'); $('byP').setAttribute('aria-pressed', o === 'p'); drawList(); }
+
+const week = () => Math.max(0, Math.min(Math.floor((D.now - D.start) / (7 * 864e5)) + 1, D.weeks.length));
+const opened = () => D.weeks.slice(0, week()).reduce((a, b) => a + b, 0);
+function stat(ids) {
+  const N = D.dur.length, wk = D.now - 7 * 864e5; let sum = 0, joined = 0, full = 0, week = 0;
+  ids.forEach(i => { const p = D.people[i], t = Object.values(p.done), d = t.length; sum += d; if (p.last) joined++; if (d === N) full++; week += t.filter(x => x > wk).length; });
+  return { n: ids.length, sum, joined, full, week, pct: ids.length ? sum / ids.length / N * 100 : 0, plan: ids.length && opened() ? sum / ids.length / opened() * 100 : 0 };
+}
+function draw() {
+  const s = stat(Object.keys(D.people));
+  $('when').textContent = new Date(D.now).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' 기준 · ' + (week() ? week() + '주차, ' + opened() + '장까지 열림' : '아직 시작 전');
+  $('sum').replaceChildren(...[['전체 평균 진도율', f1(s.pct)], ['듣기 시작한 분', s.joined + '/' + s.n + '명'], ['최근 7일', s.week + '장'], ['87장 완주', s.full + '명']].map(x => { const d = el('div'); d.append(el('span', '', x[0]), el('b', '', x[1])); return d; }));
+  drawList();
+}
+function bar(p) { const b = el('div', 'bar'), i = el('i'); i.style.width = p + '%'; b.append(i); return b; }
+function drawList() {
+  let L = D.classes.map(c => ({ c, s: stat(c.members.map(m => m.id)) }));
+  if (order === 'p') L = L.sort((a, b) => b.s.pct - a.s.pct);
+  $('list').replaceChildren(...L.map(({ c, s }) => {
+    const d = el('details'), h = el('summary'), r = el('div', 'r1'), u = el('div', 'sub');
+    r.append(el('strong', '', c.name), el('b', '', f1(s.pct)));
+    u.append(el('b', '', '열린 장 기준 ' + f1(s.plan)), el('span', '', s.n + '명 중 ' + s.joined + '명 듣는 중'), el('span', '', '모두 합해 ' + s.sum + '장'), el('span', '', '최근 7일 ' + s.week + '장'), ...(s.full ? [el('span', '', '완주 ' + s.full + '명')] : []));
+    const b = bar(s.pct); b.style.marginTop = '8px'; h.append(r, b, u); d.append(h);
+    d.open = open.has(c.name); if (d.open) d.append(members(c));
+    d.ontoggle = () => { if (d.open) { open.add(c.name); if (!d.querySelector('.tbl')) d.append(members(c)); } else open.delete(c.name); };
+    return d;
+  }));
+}
+function members(c) {
+  const N = D.dur.length, w = el('div', 'tbl'), t = el('table'), h = el('tr');
+  [['이름'], ['진도', 'hide'], ['진도율', 'n'], ['들은 장', 'n'], ['최근', 'n']].forEach(x => h.append(el('th', x[1] || '', x[0])));
+  const tb = el('tbody'); const th = el('thead'); th.append(h); t.append(th, tb); w.append(t);
+  c.members.forEach(m => {
+    const p = D.people[m.id], n = Object.keys(p.done).length, r = el('tr'), a = el('td'), g = el('td', 'hide'), b = el('button', 'nm', m.name);
+    a.append(b, ' ', el('small', '', m.role === '반원' ? '' : m.role)); g.style.width = '40%'; g.append(bar(n / N * 100));
+    r.append(a, g, el('td', 'n', f1(n / N * 100)), el('td', 'n', n + '장'), el('td', 'n', day(p.last))); tb.append(r);
+    b.setAttribute('aria-expanded', 'false');
+    b.onclick = () => {
+      if (r.nextSibling && r.nextSibling.dataset.x) { r.nextSibling.remove(); return b.setAttribute('aria-expanded', 'false'); }
+      const x = el('tr'), q = el('td'), k = el('div', 'cells'); x.dataset.x = 1; q.colSpan = 5;
+      D.dur.forEach((_, i) => { const z = el('i', p.done[i + 1] ? 'd' : p.part[i + 1] ? 'p' : '', i + 1); z.title = (i + 1) + '장 · ' + (p.done[i + 1] ? day(p.done[i + 1]) + '에 다 들음' : p.part[i + 1] ? '듣는 중' : '아직 안 들음'); k.append(z); });
+      q.append(k, el('small', '', '파란색: 다 들음 / 파란 테두리: 듣는 중')); x.append(q); r.after(x); b.setAttribute('aria-expanded', 'true');
+    };
+  });
+  return w;
+}
+if (pw) load().catch(() => { pw = ''; sessionStorage.removeItem('sm_pw'); });
+</script>
+</body>
+</html>
