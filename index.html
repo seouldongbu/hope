@@ -68,7 +68,11 @@
 .now .bar{background:rgba(255,255,255,.25);height:14px;border-radius:7px}.now .bar i{background:#fff}
 .time{display:flex;justify-content:space-between;margin-top:10px;font-size:19px}
 #state{margin-top:26px;min-height:62px;font-size:19px}
+.spd{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:320px;margin:22px auto 0;border:2px solid #fff;border-radius:12px;overflow:hidden}
+.spd button{min-height:52px;border:0;background:none;color:#fff;font-size:18px}
+.spd button[aria-pressed=true]{background:#fff;color:var(--sky2);font-weight:700}
 #vPlay .btn{border-color:#fff}
+#leave{margin-top:12px}
 #vPlay .btn.quiet{background:none;color:#fff}
 #vPlay input[type=range]{width:100%;height:40px;accent-color:#fff}
 .replay{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
@@ -119,8 +123,10 @@ dialog h2{font-size:23px;margin-bottom:8px;line-height:1.35}dialog p{margin-bott
     <input type="range" id="seek" min="0" step="1" hidden aria-label="듣는 위치">
     <div class="time"><span id="pCur">0:00</span><span id="pLeft"></span></div>
     <p id="state" role="status"></p>
+    <div class="spd" role="group" aria-label="듣는 속도"><button id="sp1">보통 속도</button><button id="sp5">0.5배속</button></div>
   </div>
   <button class="btn" id="resume" hidden>이어서 듣기</button>
+  <button class="btn" id="stop" hidden>멈춤</button>
   <div class="replay" id="replay" hidden><button class="btn quiet" id="back15">15초 뒤로</button><button class="btn" id="toggle">멈춤</button><button class="btn quiet" id="fwd15">15초 앞으로</button></div>
   <button class="btn quiet" id="leave">그만 듣고 나가기</button>
 </div></main>
@@ -269,33 +275,41 @@ function tile(n) {
 }
 
 /* ---------- 듣기 ---------- */
+/* 속도: 보통(1)과 0.5배만 허용. 빠르게 듣기는 없음 */
+let rate = store.get('rate') === 0.5 ? 0.5 : 1;
+function setRate(v) {
+  rate = v; store.set('rate', v); au.defaultPlaybackRate = v; au.playbackRate = v;
+  $('sp1').setAttribute('aria-pressed', v === 1); $('sp5').setAttribute('aria-pressed', v === 0.5);
+  if (P) paint(P.last);
+}
+$('sp1').onclick = () => setRate(1); $('sp5').onclick = () => setRate(0.5);
 function play(ch) {
   const again = isDone(ch), pos = again ? 0 : posOf(ch), dur = R.dur[ch - 1];
   P = { ch, again, dur, last: pos, t: Date.now(), ready: false, from: pos, sid: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), acked: again, sent: Date.now() };
   show('vPlay'); history.pushState({ play: 1 }, '');
   $('pCh').textContent = ch + '장'; $('pTitle').textContent = '시대의 소망' + (again ? ' · 다시 듣기' : '');
-  $('replay').hidden = !again; $('seek').hidden = !again; $('pBarBox').hidden = again; $('resume').hidden = true;
+  $('replay').hidden = !again; $('seek').hidden = !again; $('pBarBox').hidden = again; $('resume').hidden = $('stop').hidden = true;
   $('leave').textContent = again ? '나가기' : '그만 듣고 나가기';
   $('seek').max = dur; state('소리를 불러오고 있습니다.'); paint(pos);
   load(pos); if (!again) begin(P);
   if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({ title: '시대의 소망 ' + ch + '장', artist: '서울동부교회 안식일학교', artwork: [{ src: 'icon.png', sizes: '192x192', type: 'image/png' }] });
-    // 잠금 화면·이어폰의 멈춤·건너뛰기 버튼을 쓰지 않음 (다시 듣기는 허용)
+    // 잠금 화면·이어폰에서 건너뛰기는 막고 멈춤·이어 듣기만 허용 (다시 듣기는 모두 허용)
     const set = (k, f) => { try { navigator.mediaSession.setActionHandler(k, f); } catch (e) {} };
-    set('play', () => au.play()); set('pause', again ? () => au.pause() : () => {}); set('stop', () => {});
+    set('play', () => au.play()); set('pause', () => au.pause()); set('stop', () => {});
     ['seekbackward', 'seekforward', 'seekto', 'previoustrack', 'nexttrack'].forEach(k => set(k, again ? null : () => {}));
   }
 }
 function load(pos) {
   P.ready = false; P.last = pos; P.t = Date.now();
   au.src = 'audio/' + String(P.ch).padStart(2, '0') + '.mp3' + (pos > 1 ? '#t=' + pos : '');
-  au.playbackRate = 1; tryPlay();
+  setRate(rate); tryPlay();
 }
 function tryPlay() { P.t = Date.now(); const p = au.play(); if (p) p.catch(e => { if (P && e.name === 'NotAllowedError') stopped('아래 단추를 누르면 듣기가 시작됩니다.'); }); }
 function state(t) { $('state').textContent = t; }
-function stopped(t) { state(t); if (!P.again) $('resume').hidden = false; }
+function stopped(t) { state(t); $('stop').hidden = true; if (!P.again) $('resume').hidden = false; }
 function paint(c) {
-  $('pCur').textContent = mm(c); $('pLeft').textContent = '남은 시간 ' + mm(P.dur - c);
+  $('pCur').textContent = mm(c); $('pLeft').textContent = '남은 시간 ' + mm((P.dur - c) / rate);
   $('pBar').style.width = Math.min(100, c / P.dur * 100) + '%'; if (P.again) $('seek').value = c;
 }
 async function begin(p) {           // 서버에 "듣기 시작"을 알림. 연결이 안 되면 기록할 수 없으니 멈춤
@@ -317,9 +331,9 @@ async function beat(opt) {
   } catch (e) { /* 다음 번에 다시 보냄 */ }
 }
 au.onloadedmetadata = () => { if (P && P.last > 1 && Math.abs(au.currentTime - P.last) > 2) au.currentTime = P.last; };
-au.onplaying = () => { if (!P) return; P.t = Date.now(); $('resume').hidden = true; $('toggle').textContent = '멈춤'; state(P.again ? '' : '끝까지 들으면 진도에 저장됩니다. 화면을 꺼도 계속 나옵니다.'); };
+au.onplaying = () => { if (!P) return; P.t = Date.now(); $('resume').hidden = true; $('stop').hidden = P.again; $('toggle').textContent = '멈춤'; state(P.again ? '' : '끝까지 들으면 진도에 저장됩니다. 화면을 꺼도 계속 나옵니다.'); };
 au.onwaiting = () => { if (P && !au.ended) state('소리를 불러오고 있습니다.'); };
-au.onratechange = () => { if (au.playbackRate !== 1) au.playbackRate = 1; };
+au.onratechange = () => { if (au.playbackRate !== rate) au.playbackRate = rate; };
 au.onpause = () => {
   if (!P || au.ended) return;
   $('toggle').textContent = '듣기';
@@ -370,6 +384,7 @@ function doneView(ch) {
   $('dArc').style.strokeDashoffset = 553 * (1 - doneCnt() / R.dur.length);
 }
 $('dHome').onclick = home;
+$('stop').onclick = () => au.pause();
 $('resume').onclick = () => {
   $('resume').hidden = true;
   if (P.fail) { P.fail = false; P.acked = P.again; P.from = P.last; P.sid += 'r'; if (!P.again) begin(P); }
