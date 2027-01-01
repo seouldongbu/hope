@@ -256,9 +256,9 @@ function drawWeeks() {
   const w = weekNo(), a = upto(w - 1), z = openCnt(), t = R.start + (w - 1) * WK;
   const range = (x, y) => Array.from({ length: y - x }, (_, i) => tile(x + i + 1));
   $('secNow').hidden = w < 1; $('secPast').hidden = !a; $('secNext').hidden = w >= R.weeks.length;
-  if (w > 0) { $('wkT').textContent = '이번 주에 들을 장'; $('wkD').textContent = w + '주차 · ' + kday(t) + '부터 ' + kday(t + 6 * 864e5) + '까지'; $('gNow').replaceChildren(...range(a, z)); }
+  if (w > 0) { $('wkT').textContent = w > 1 ? '이번 주에 들을 장' : '지금 들을 수 있는 장'; $('wkD').textContent = w > 1 ? w - 1 + '주차 · ' + kday(t) + '부터 ' + kday(t + 6 * 864e5) + '까지' : nextOpen(); $('gNow').replaceChildren(...range(a, z)); }
   $('gPast').replaceChildren(...range(0, a));
-  $('plan').replaceChildren(...R.weeks.slice(Math.max(0, w)).map((k, i) => { const v = Math.max(0, w) + i, f = upto(v) + 1, l = el('li'); l.append(el('span', '', kday(R.start + v * WK)), el('b', '', f + '~' + (f + k - 1) + '장')); return l; }));
+  $('plan').replaceChildren(...R.weeks.slice(Math.max(0, w)).map((k, i) => { const v = Math.max(0, w) + i, f = upto(v) + 1, l = el('li'); l.append(el('span', '', kday(R.start + v * WK)), el('b', '', (k > 1 ? f + '~' : '') + (f + k - 1) + '장')); return l; }));
 }
 function tile(n) {
   const s = R.dur[n - 1], d = isDone(n), p = d ? 0 : posOf(n), b = el('button', 'ch' + (d ? ' done' : p > 5 ? ' part' : ''), n);

@@ -135,12 +135,12 @@ function stat(ids) {
 }
 function draw() {
   const s = stat(Object.keys(D.people));
-  $('when').textContent = new Date(D.now).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' 기준 · ' + (week() ? week() + '주차, ' + opened() + '장까지 열림' : '아직 시작 전');
+  $('when').textContent = new Date(D.now).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' 기준 · ' + (week() > 1 ? week() - 1 + '주차, ' + opened() + '장까지 열림' : week() ? '1장 열림' : '아직 시작 전');
   $('big').replaceChildren(...[['전체 진도율', s.pct], ['참여율', s.n ? s.joined / s.n * 100 : 0]].map(x => { const d = el('div'); d.append(el('span', '', x[0]), el('b', '', f1(x[1])), bar(x[1])); return d; }));
   $('sum').replaceChildren(...[['듣기 시작', s.joined + '/' + s.n + '명'], ['최근 7일', s.week + '장'], ['87장 완주', s.full + '명']].map(x => { const d = el('div'); d.append(el('span', '', x[0]), el('b', '', x[1])); return d; }));
   $('join').replaceChildren(...D.classes.map(c => { const t = stat(c.members.map(m => m.id)); return row(c.name, t.joined, t.n); }));
   const P = Object.values(D.people); let a = 1;
-  const W = D.weeks.slice(0, week()).map((k, i) => { const from = a; a += k; return row((i + 1) + '주 ' + from + '~' + (a - 1) + '장', P.filter(p => { for (let n = from; n < from + k; n++) if (!p.done[n]) return false; return true; }).length, P.length); });
+  const W = D.weeks.slice(0, week()).map((k, i) => { const from = a; a += k; return row(i ? i + '주 ' + from + '~' + (a - 1) + '장' : '1장', P.filter(p => { for (let n = from; n < from + k; n++) if (!p.done[n]) return false; return true; }).length, P.length); });
   $('weeks').replaceChildren(...(W.length ? W.reverse() : [el('p', 'mut', '1장이 열리면 여기에 나옵니다.')]));
   drawList();
 }
