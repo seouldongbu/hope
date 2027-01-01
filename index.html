@@ -68,7 +68,7 @@
 .now .bar{background:rgba(255,255,255,.25);height:14px;border-radius:7px}.now .bar i{background:#fff}
 .time{display:flex;justify-content:space-between;margin-top:10px;font-size:19px}
 #state{margin-top:26px;min-height:62px;font-size:19px}
-.spd{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:320px;margin:22px auto 0;border:2px solid #fff;border-radius:12px;overflow:hidden}
+.spd{display:grid;grid-template-columns:1fr 1fr 1fr;width:100%;max-width:340px;margin:22px auto 0;border:2px solid #fff;border-radius:12px;overflow:hidden}
 .spd button{min-height:52px;border:0;background:none;color:#fff;font-size:18px}
 .spd button[aria-pressed=true]{background:#fff;color:var(--sky2);font-weight:700}
 #vPlay .btn{border-color:#fff}
@@ -123,7 +123,7 @@ dialog h2{font-size:23px;margin-bottom:8px;line-height:1.35}dialog p{margin-bott
     <input type="range" id="seek" min="0" step="1" hidden aria-label="듣는 위치">
     <div class="time"><span id="pCur">0:00</span><span id="pLeft"></span></div>
     <p id="state" role="status"></p>
-    <div class="spd" role="group" aria-label="듣는 속도"><button id="sp1">보통 속도</button><button id="sp5">0.5배속</button></div>
+    <div class="spd" role="group" aria-label="듣는 속도"><button data-r="1">보통</button><button data-r="1.25">1.25배</button><button data-r="1.5">1.5배</button></div>
   </div>
   <button class="btn" id="resume" hidden>이어서 듣기</button>
   <button class="btn" id="stop" hidden>멈춤</button>
@@ -275,14 +275,15 @@ function tile(n) {
 }
 
 /* ---------- 듣기 ---------- */
-/* 속도: 보통(1)과 0.5배만 허용. 빠르게 듣기는 없음 */
-let rate = store.get('rate') === 0.5 ? 0.5 : 1;
+/* 속도: 보통, 1.25배, 1.5배만 허용 (서버도 1.5배까지 인정) */
+const RATES = [1, 1.25, 1.5], spd = document.querySelectorAll('.spd button');
+let rate = RATES.includes(store.get('rate')) ? store.get('rate') : 1;
 function setRate(v) {
   rate = v; store.set('rate', v); au.defaultPlaybackRate = v; au.playbackRate = v;
-  $('sp1').setAttribute('aria-pressed', v === 1); $('sp5').setAttribute('aria-pressed', v === 0.5);
+  spd.forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === v));
   if (P) paint(P.last);
 }
-$('sp1').onclick = () => setRate(1); $('sp5').onclick = () => setRate(0.5);
+spd.forEach(b => b.onclick = () => setRate(+b.dataset.r));
 function play(ch) {
   const again = isDone(ch), pos = again ? 0 : posOf(ch), dur = R.dur[ch - 1];
   P = { ch, again, dur, last: pos, t: Date.now(), ready: false, from: pos, sid: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), acked: again, sent: Date.now() };
@@ -344,7 +345,7 @@ au.ontimeupdate = () => {
   if (!P) return; const c = au.currentTime, now = Date.now();
   if (P.again) { P.last = c; return paint(c); }
   if (!P.ready) { if (c < P.last - 2) return; P.ready = true; }
-  if (c > P.last + (now - P.t) / 1000 + 3) { au.currentTime = P.last; return; }  // 건너뛰기 되돌리기
+  if (c > P.last + (now - P.t) / 1000 * 1.5 + 3) { au.currentTime = P.last; return; }  // 건너뛰기 되돌리기
   if (c > P.last) P.last = c;
   P.t = now; paint(P.last);
   if (Math.floor(c) % 5 === 0) store.set('pos_' + me.id + '_' + P.ch, Math.floor(P.last));
