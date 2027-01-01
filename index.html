@@ -94,7 +94,7 @@ dialog h2{font-size:23px;margin-bottom:8px;line-height:1.35}dialog p{margin-bott
 </main>
 
 <main id="vHome" hidden><div class="wrap">
-  <div class="who"><h1 id="hName"></h1><button class="link" id="change">이름 바꾸기</button></div>
+  <div class="who"><h1 id="hName"></h1></div>
   <div class="score"><b id="hPct"></b><span id="hCnt"></span></div>
   <div class="bar"><i id="hBar"></i></div>
   <p class="err" id="hPend" hidden style="margin-top:12px">다 들은 기록이 아직 저장되지 않았습니다. 인터넷에 연결되면 자동으로 저장됩니다.</p>
@@ -250,7 +250,6 @@ function tile(n) {
   if (p > 5) b.style.setProperty('--p', p / s * 100 + '%');
   b.onclick = () => play(n); return b;
 }
-$('change').onclick = () => { store.set('id', null); me = null; loadPick(); };
 
 /* ---------- 듣기 ---------- */
 function play(ch) {
@@ -375,6 +374,8 @@ addEventListener('popstate', () => { if (P) { if (!P.again) history.pushState({ 
 addEventListener('pagehide', () => { if (P && !P.again) { store.set('pos_' + me.id + '_' + P.ch, Math.floor(P.last)); beat({ keepalive: true }); } });
 
 if (/KAKAOTALK/i.test(navigator.userAgent)) { $('kakao').hidden = false; $('kakaoGo').onclick = () => location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); }
+// 이름을 잘못 골랐을 때: 주소 끝에 ?new 를 붙여 열면 이름을 다시 고름
+if (location.search === '?new') { store.set('id', null); history.replaceState(null, '', location.pathname); }
 store.get('id') ? enter(store.get('id')) : loadPick();
 </script>
 </body>
