@@ -29,6 +29,9 @@
 .cl{min-height:54px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:17px;line-height:1.25;text-align:left}
 .cl[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:#fff}
 #pickBody form{margin-top:16px}
+.find,.found{grid-column:1/-1}
+.cls.seek .cl{display:none}
+.found{display:grid;gap:8px}.found .pick small{text-align:right}.found p{padding:6px 4px;font-size:17px}
 .names{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .names .btn{padding:10px;font-size:18px;line-height:1.35}
 .names .btn{grid-column:1/-1}
@@ -164,9 +167,20 @@ function drawClasses() {
   const b = $('pickBody'), t = el('button', 'sel'), L = el('div', 'cls'), N = el('div'), lab = el('span', '', '반 선택');
   const open = v => { L.hidden = !v; t.setAttribute('aria-expanded', v); };
   t.append(lab, el('i', 'arr')); t.onclick = () => open(L.hidden);
-  L.append(...R.classes.map(c => {
+  /* 이름으로 검색: 모든 반에서 찾고, 적는 동안에는 반 단추 대신 찾은 이름을 보여 줌 */
+  const q = el('input', 'in find'), F = el('div', 'found'), key = x => x.replace(/\s/g, '').toLowerCase(), P = {};
+  q.type = 'search'; q.placeholder = '이름으로 검색하기'; q.setAttribute('aria-label', '이름으로 검색하기'); q.autocomplete = 'off'; q.maxLength = 20; q.enterKeyHint = 'search'; F.hidden = true;
+  R.classes.forEach(c => c.members.forEach(m => { (P[m.id] = P[m.id] || { m, in: [] }).in.push(c.name + (m.role !== '반원' && m.role !== '직접 입력' ? ' ' + m.role : '')); }));
+  q.oninput = () => {
+    const k = key(q.value), hit = k ? Object.values(P).filter(p => key(p.m.name).includes(k)) : [];
+    L.classList.toggle('seek', !!k); F.hidden = !k;
+    F.replaceChildren(...hit.map(p => { const x = el('button', 'pick', p.m.name); x.append(el('small', '', p.in.join(', '))); x.onclick = () => choose(p.m); return x; }));
+    if (k && !hit.length) F.append(el('p', 'mut', '찾는 이름이 없습니다. 검색을 지우고 반을 고르면 이름을 직접 적을 수 있습니다.'));
+  };
+  q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); q.blur(); const o = F.querySelectorAll('.pick'); if (o.length === 1) o[0].click(); } };
+  L.append(q, F, ...R.classes.map(c => {
     const x = el('button', 'cl', c.name); x.setAttribute('aria-pressed', 'false');
-    x.onclick = () => { L.querySelectorAll('button').forEach(y => y.setAttribute('aria-pressed', y === x)); lab.textContent = c.name; t.classList.add('on'); open(false); drawNames(c, N); t.scrollIntoView({ behavior: 'smooth' }); };
+    x.onclick = () => { L.querySelectorAll('.cl').forEach(y => y.setAttribute('aria-pressed', y === x)); lab.textContent = c.name; t.classList.add('on'); open(false); drawNames(c, N); t.scrollIntoView({ behavior: 'smooth' }); };
     return x;
   }));
   open(false); b.replaceChildren(el('h2', '', '반을 고르고 이름을 누르세요'), t, L, N);
