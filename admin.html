@@ -16,11 +16,22 @@
 .top h1{font-size:26px;line-height:1.3}
 .top .mut{font-size:15px}
 .nav{display:flex;gap:16px;white-space:nowrap}
-.sum{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:0;margin:22px 0 30px;border-top:3px solid var(--ink);border-bottom:1px solid var(--line)}
-.sum div{padding:14px 12px 14px 0}
-.sum span{display:block;font-size:15px;color:var(--mut)}
-.sum b{white-space:nowrap;font-size:28px;line-height:1.25;letter-spacing:-.03em}
-.sum div:first-child b{font-size:44px;color:var(--sky2);line-height:1.05}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0 22px;border-bottom:2px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+.tabs button{border:0;background:none;min-height:54px;padding:6px 2px;font-size:17px;color:var(--mut);border-bottom:4px solid transparent;margin-bottom:-2px;white-space:nowrap;letter-spacing:-.03em}
+.tabs button[aria-selected=true]{color:var(--sky2);font-weight:700;border-color:var(--sky)}
+section h2{font-size:21px}section h2:not(:first-child){margin:34px 0 10px}
+.tip{font-size:15px;margin-bottom:10px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.big span{display:block;color:var(--mut);font-size:16px}.big b{display:block;font-size:46px;line-height:1.15;letter-spacing:-.03em;color:var(--sky2)}
+.sum{display:grid;grid-template-columns:1fr 1fr 1fr;margin:24px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sum div{padding:12px 8px 12px 0}.sum span{display:block;font-size:15px;color:var(--mut)}.sum b{font-size:24px;white-space:nowrap}
+.rows>div{display:grid;grid-template-columns:6.2em 1fr 7.2em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px}
+.rows b{text-align:right;white-space:nowrap}.rows b small{font-weight:400;color:var(--mut)}
+.post{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:22px;margin-top:12px;align-items:start}
+.post img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
+.lk{padding:14px 0;border-bottom:1px solid var(--line)}.lk p{font-size:15px}.lk code{display:block;font:16px/1.4 inherit;font-family:inherit;color:var(--sky2);overflow-wrap:anywhere;margin:4px 0 10px}
+.lk div{display:flex;gap:8px}.lk .btn{min-height:48px;padding:8px;font-size:17px;margin:0}
+#pf{display:grid;gap:16px;max-width:420px;margin-top:14px}#pf label{display:grid;gap:6px;font-weight:700;font-size:17px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .head h2{font-size:21px}
 .seg{display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
@@ -47,8 +58,8 @@ td small{color:var(--mut);font-size:14px}
 .cells i.d{background:var(--sky);border-color:var(--sky);color:#fff}
 .cells i.p{border:2px solid var(--sky);color:var(--sky2);padding:4px 0}
 .note{font-size:15px;margin-top:18px}
-@media(max-width:560px){.sum{grid-template-columns:1fr 1fr 1fr}.sum div:first-child{grid-column:1/-1;border-bottom:1px solid var(--line)}.sum b{font-size:24px}.hide{display:none}}
-@media print{.nav,.seg{display:none}details{break-inside:avoid}}
+@media(max-width:560px){.hide{display:none}.post{grid-template-columns:1fr}.post a:first-child img{max-width:300px;margin:auto}.big b{font-size:40px}}
+@media print{.nav,.seg,.tabs{display:none}details{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -60,10 +71,34 @@ td small{color:var(--mut);font-size:14px}
 
 <main class="wrap" id="main" hidden>
   <div class="top"><div><h1>듣기 진도율</h1><p class="mut" id="when"></p></div><div class="nav"><button class="link" id="ref">새로고침</button><button class="link" id="out">나가기</button></div></div>
-  <div class="sum" id="sum"></div>
-  <div class="head"><h2>소그룹별 진도율</h2><div class="seg"><button id="byO" aria-pressed="true">반 순서</button><button id="byP" aria-pressed="false">진도 순</button></div></div>
-  <div id="list"></div>
-  <p class="mut note">반을 누르면 반원별 진도가, 이름을 누르면 들은 장이 나옵니다. 진도율은 87장 가운데 끝까지 들은 장의 비율이고, 반 진도율은 반원 전체의 평균입니다. '열린 장 기준'은 지금까지 열린 장 가운데 들은 비율이라, 100%면 계획대로 듣고 있는 것입니다. 두 반에 있는 분은 양쪽 반에 나오지만 전체 통계에는 한 번만 셉니다.</p>
+  <div class="tabs" role="tablist" aria-label="관리자 메뉴">
+    <button role="tab" id="t1" aria-controls="s1">소그룹</button><button role="tab" id="t2" aria-controls="s2">전체</button><button role="tab" id="t3" aria-controls="s3">포스터·링크</button><button role="tab" id="t4" aria-controls="s4">비밀번호</button>
+  </div>
+  <section id="s1" role="tabpanel" aria-labelledby="t1">
+    <div class="head"><h2>소그룹별 진도율</h2><div class="seg"><button id="byO" aria-pressed="true">반 순서</button><button id="byP" aria-pressed="false">진도 순</button></div></div>
+    <p class="mut tip">반을 누르면 반원별 진도가, 이름을 누르면 들은 장이 나옵니다.</p>
+    <div id="list"></div>
+    <p class="mut note">진도율은 87장 가운데 끝까지 들은 장의 비율이고, 반 진도율은 반원 전체의 평균입니다. '열린 장 기준'은 지금까지 열린 장 가운데 들은 비율이라, 100%면 계획대로 듣고 있는 것입니다.</p>
+  </section>
+  <section id="s2" role="tabpanel" aria-labelledby="t2">
+    <div class="big" id="big"></div>
+    <div class="sum" id="sum"></div>
+    <h2>반별 참여율</h2><div class="rows" id="join"></div>
+    <h2>주차별로 다 들은 분</h2><div class="rows" id="weeks"></div>
+    <p class="mut note">참여율은 한 번이라도 듣기 시작한 분의 비율입니다. 두 반에 있는 분은 양쪽 반에 나오지만 전체 통계에는 한 번만 셉니다.</p>
+  </section>
+  <section id="s3" role="tabpanel" aria-labelledby="t3">
+    <h2>시대의 소망 들으며 읽기 포스터</h2>
+    <div class="post"><a href="poster.png" target="_blank"><img src="poster-s.jpg" width="620" height="877" alt="서울동부교회 시대의 소망 들으며 읽기 QR 포스터"></a>
+      <div><a class="btn pri" href="poster.png" download="시대의소망_들으며읽기_포스터.png">그림으로 내려받기</a><a class="btn" href="poster.pdf" download="시대의소망_들으며읽기_포스터.pdf">인쇄용 PDF 내려받기</a><button class="btn" id="shP">포스터 공유하기</button>
+      <p class="mut note">A4 크기입니다. 단체방에는 그림을, 게시판에는 PDF를 쓰시면 됩니다.</p></div></div>
+    <h2>링크</h2><div id="links"></div>
+  </section>
+  <section id="s4" role="tabpanel" aria-labelledby="t4">
+    <h2>비밀번호 변경</h2>
+    <form id="pf"><label>지금 비밀번호<input class="in" id="p0" type="password" inputmode="numeric" autocomplete="current-password" required></label><label>새 비밀번호 (숫자 6~12자리)<input class="in" id="p1" type="password" inputmode="numeric" autocomplete="new-password" required></label><label>새 비밀번호 한 번 더<input class="in" id="p2" type="password" inputmode="numeric" autocomplete="new-password" required></label><button class="btn pri" id="pgo">비밀번호 바꾸기</button><p id="perr" role="alert"></p></form>
+    <p class="mut note">바꾸면 다른 기기에서 열어 둔 관리자 페이지도 새 비밀번호로 다시 들어와야 합니다. 잊으셨을 때는 구글 시트의 [설정]에서 확인할 수 있습니다.</p>
+  </section>
 </main>
 <div id="msg" role="status" hidden></div>
 <script src="config.js"></script>
@@ -100,9 +135,15 @@ function stat(ids) {
 function draw() {
   const s = stat(Object.keys(D.people));
   $('when').textContent = new Date(D.now).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' 기준 · ' + (week() ? week() + '주차, ' + opened() + '장까지 열림' : '아직 시작 전');
-  $('sum').replaceChildren(...[['전체 평균 진도율', f1(s.pct)], ['듣기 시작한 분', s.joined + '/' + s.n + '명'], ['최근 7일', s.week + '장'], ['87장 완주', s.full + '명']].map(x => { const d = el('div'); d.append(el('span', '', x[0]), el('b', '', x[1])); return d; }));
+  $('big').replaceChildren(...[['전체 진도율', s.pct], ['참여율', s.n ? s.joined / s.n * 100 : 0]].map(x => { const d = el('div'); d.append(el('span', '', x[0]), el('b', '', f1(x[1])), bar(x[1])); return d; }));
+  $('sum').replaceChildren(...[['듣기 시작', s.joined + '/' + s.n + '명'], ['최근 7일', s.week + '장'], ['87장 완주', s.full + '명']].map(x => { const d = el('div'); d.append(el('span', '', x[0]), el('b', '', x[1])); return d; }));
+  $('join').replaceChildren(...D.classes.map(c => { const t = stat(c.members.map(m => m.id)); return row(c.name, t.joined, t.n); }));
+  const P = Object.values(D.people); let a = 1;
+  const W = D.weeks.slice(0, week()).map((k, i) => { const from = a; a += k; return row((i + 1) + '주 ' + from + '~' + (a - 1) + '장', P.filter(p => { for (let n = from; n < from + k; n++) if (!p.done[n]) return false; return true; }).length, P.length); });
+  $('weeks').replaceChildren(...(W.length ? W.reverse() : [el('p', 'mut', '1장이 열리면 여기에 나옵니다.')]));
   drawList();
 }
+function row(name, k, n) { const d = el('div'), p = n ? k / n * 100 : 0, v = el('b', '', f1(p) + ' '); v.append(el('small', '', k + '/' + n + '명')); d.append(el('span', '', name), bar(p), v); return d; }
 function bar(p) { const b = el('div', 'bar'), i = el('i'); i.style.width = p + '%'; b.append(i); return b; }
 function drawList() {
   let L = D.classes.map(c => ({ c, s: stat(c.members.map(m => m.id)) }));
@@ -135,6 +176,51 @@ function members(c) {
   });
   return w;
 }
+
+/* 탭 */
+function tab(n) { for (let i = 1; i < 5; i++) { $('s' + i).hidden = i !== n; $('t' + i).setAttribute('aria-selected', i === n); } sessionStorage.setItem('sm_tab', n); }
+for (let i = 1; i < 5; i++) $('t' + i).onclick = () => { tab(i); scrollTo(0, 0); };
+tab(+sessionStorage.getItem('sm_tab') || 1);
+
+/* 포스터와 링크 */
+const say = t => { $('msg').textContent = t; $('msg').hidden = false; clearTimeout(say.t); say.t = setTimeout(() => $('msg').hidden = true, 3500); };
+const HOME = new URL('./', location.href).href, TITLE = '서울동부교회 시대의 소망 들으며 읽기';
+async function copy(t) {
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) { const x = el('textarea'); x.value = t; document.body.append(x); x.select(); const ok = document.execCommand('copy'); x.remove(); if (!ok) return say('복사하지 못했습니다. 주소를 길게 눌러 복사해 주세요.'); }
+  say('복사했습니다. 단체방에 붙여넣으세요.');
+}
+async function share(o, back) { if (navigator.share) try { return await navigator.share(o); } catch (e) { if (e.name === 'AbortError') return; } back(); }
+[['듣기 링크', '모든 분께 보내는 주소입니다.', HOME, TITLE + '\n반과 이름을 고르면 바로 들을 수 있습니다.'],
+ ['이름 다시 고르기', '이름을 잘못 고른 분께만 보내는 주소입니다.', HOME + '?new', '이름을 다시 고르는 주소입니다.'],
+ ['관리자 페이지', '관리자끼리만 쓰는 주소입니다.', HOME + 'admin.html', '시대의 소망 듣기 관리자 페이지']].forEach(([t, p, u, m]) => {
+  const d = el('div', 'lk'), g = el('div'), c = el('button', 'btn', '복사'), h = el('button', 'btn', '공유');
+  c.onclick = () => copy(m + '\n' + u); h.onclick = () => share({ title: TITLE, text: m, url: u }, () => copy(m + '\n' + u));
+  g.append(c, h); d.append(el('strong', '', t), el('p', 'mut', p), el('code', '', u), g); $('links').append(d);
+});
+let posterFile = null;
+$('t3').addEventListener('click', async () => { if (!posterFile) try { posterFile = new File([await (await fetch('poster.png')).blob()], '시대의소망_포스터.png', { type: 'image/png' }); } catch (e) {} });
+$('shP').onclick = () => {
+  const o = { files: [posterFile], title: TITLE };
+  if (posterFile && navigator.canShare && navigator.canShare(o)) share(o, () => say('공유하지 못했습니다. 그림으로 내려받아 보내 주세요.'));
+  else say('이 기기에서는 바로 공유할 수 없습니다. 그림으로 내려받아 보내 주세요.');
+};
+
+/* 비밀번호 변경 */
+$('pf').onsubmit = async e => {
+  e.preventDefault(); const a = $('p0').value.trim(), n = $('p1').value.trim(), E = $('perr'); E.className = 'err'; E.textContent = '';
+  if (!/^[0-9]{6,12}$/.test(n)) return E.textContent = '새 비밀번호는 숫자 6~12자리로 적어 주세요.';
+  if (n !== $('p2').value.trim()) return E.textContent = '새 비밀번호 두 칸이 서로 다릅니다.';
+  if (n === a) return E.textContent = '지금 비밀번호와 다른 번호로 적어 주세요.';
+  $('pgo').disabled = true; $('pgo').textContent = '바꾸고 있습니다';
+  try {
+    const r = await api({ a: 'admin', op: 'setpw', pw: a, newPw: n });
+    if (!r.changed) throw new Error('서버가 아직 새 버전이 아니어서 바뀌지 않았습니다. 비밀번호는 그대로입니다.');
+    pw = n; sessionStorage.setItem('sm_pw', pw); $('pf').reset(); E.className = ''; E.textContent = '비밀번호를 바꿨습니다. 다음부터 새 비밀번호로 들어오세요.';
+  } catch (x) { E.textContent = x.message; }
+  $('pgo').disabled = false; $('pgo').textContent = '비밀번호 바꾸기';
+};
+
 if (pw) load().catch(() => { pw = ''; sessionStorage.removeItem('sm_pw'); });
 </script>
 </body>

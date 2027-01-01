@@ -19,18 +19,19 @@
 .hero p{font-size:17px}
 .hero h1{font-size:40px;line-height:1.2;font-weight:800;letter-spacing:-.03em}
 #vPick .wrap{padding-top:10px}
-.adm{display:block;width:fit-content;margin-left:auto;padding:9px 18px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--sky2);font-weight:700;font-size:16px;text-decoration:none}
-#vPick h2{font-size:22px;margin:12px 0 12px;scroll-margin-top:10px}
-.two{display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr);gap:12px;align-items:start}
-.left{display:grid;gap:6px}
-.cl{min-height:50px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:17px;line-height:1.25;text-align:left;overflow-wrap:anywhere}
+.adm{display:block;width:fit-content;margin:44px auto 0;padding:9px 18px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--sky2);font-weight:700;font-size:16px;text-decoration:none}
+#vPick h2{font-size:22px;margin:14px 0 12px;scroll-margin-top:10px}
+.sel{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:64px;padding:12px 20px;border:2px solid var(--sky);border-radius:12px;background:var(--sky);color:#fff;font-weight:700;font-size:21px;text-align:left;scroll-margin-top:12px}
+.sel.on{background:var(--card);color:var(--sky2)}
+.arr{width:12px;height:12px;border:solid currentColor;border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg);flex:none}
+.sel[aria-expanded=true] .arr{transform:translateY(3px) rotate(225deg)}
+.cls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;padding:10px;border-radius:12px;background:var(--pale)}
+.cl{min-height:54px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:17px;line-height:1.25;text-align:left}
 .cl[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:#fff}
-.right{min-height:240px;padding:12px;border-radius:12px;background:var(--pale)}
-.cn{display:block;margin-bottom:8px;font-size:19px;line-height:1.3}
-.right .in{min-height:52px;padding:8px 12px;font-size:18px}
-.names{display:grid;gap:7px;margin-top:10px}
+#pickBody form{margin-top:16px}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .names .btn{padding:10px;font-size:18px;line-height:1.35}
-@media(min-width:560px){.names{grid-template-columns:1fr 1fr}.names .btn{grid-column:1/-1}}
+.names .btn{grid-column:1/-1}
 .pick{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:52px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:20px;text-align:left}
 .pick small{font-weight:400;font-size:15px;color:var(--mut)}
 .kakao{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--pale)}
@@ -87,9 +88,9 @@ dialog h2{font-size:23px;margin-bottom:8px;line-height:1.35}dialog p{margin-bott
 <main id="vPick">
   <header class="hero"><div><p>서울동부교회 안식일학교</p><h1>시대의 소망 듣기</h1></div></header>
   <div class="wrap">
-    <a class="adm" href="admin.html">관리자</a>
     <div class="kakao" id="kakao" hidden><p>카카오톡 안에서는 화면이 꺼지면 소리가 끊길 수 있습니다.</p><button class="link" id="kakaoGo">인터넷 브라우저로 열기</button></div>
     <div id="pickBody"><p class="mut" style="margin-top:20px">이름 명단을 불러오고 있습니다.</p></div>
+    <a class="adm" href="admin.html">관리자</a>
   </div>
 </main>
 
@@ -159,20 +160,20 @@ async function loadPick() {
   try { await loadRoster(); drawClasses(); }
   catch (e) { const b = $('pickBody'); b.replaceChildren(el('p', 'err', e.message)); const r = el('button', 'btn pri', '다시 불러오기'); r.style.marginTop = '14px'; r.onclick = loadPick; b.append(r); }
 }
-let cur = null;                      // 지금 고른 반
 function drawClasses() {
-  const b = $('pickBody'), h = el('h2', '', '반을 누르고 이름을 고르세요'), two = el('div', 'two'), L = el('div', 'left'), N = el('div', 'right');
+  const b = $('pickBody'), t = el('button', 'sel'), L = el('div', 'cls'), N = el('div'), lab = el('span', '', '반 선택');
+  const open = v => { L.hidden = !v; t.setAttribute('aria-expanded', v); };
+  t.append(lab, el('i', 'arr')); t.onclick = () => open(L.hidden);
   L.append(...R.classes.map(c => {
     const x = el('button', 'cl', c.name); x.setAttribute('aria-pressed', 'false');
-    x.onclick = () => { L.querySelectorAll('button').forEach(y => y.setAttribute('aria-pressed', y === x)); cur = c; drawNames(c, N); h.scrollIntoView({ behavior: 'smooth' }); };
+    x.onclick = () => { L.querySelectorAll('button').forEach(y => y.setAttribute('aria-pressed', y === x)); lab.textContent = c.name; t.classList.add('on'); open(false); drawNames(c, N); t.scrollIntoView({ behavior: 'smooth' }); };
     return x;
   }));
-  N.append(el('p', 'mut', '왼쪽에서 우리 반을 누르면 여기에 이름이 나옵니다.'));
-  two.append(L, N); b.replaceChildren(h, two);
+  open(false); b.replaceChildren(el('h2', '', '반을 고르고 이름을 누르세요'), t, L, N);
 }
 function drawNames(c, box) {
   const f = el('form'), q = el('input', 'in'), g = el('div', 'names');
-  q.placeholder = '이름 적기'; q.setAttribute('aria-label', c.name + ' 이름 적기'); q.autocomplete = 'off'; q.maxLength = 20; q.enterKeyHint = 'go';
+  q.placeholder = '이름이 없으면 여기에 적기'; q.setAttribute('aria-label', c.name + ' 이름 적기'); q.autocomplete = 'off'; q.maxLength = 20; q.enterKeyHint = 'go';
   const key = x => x.replace(/\s/g, '').toLowerCase();
   const same = () => c.members.find(m => key(m.name) === key(q.value));
   const draw = () => {
@@ -182,7 +183,7 @@ function drawNames(c, box) {
   };
   q.oninput = draw;
   f.onsubmit = e => { e.preventDefault(); const m = same(); if (m) choose(m); else if (key(q.value).length > 1) joinAs(c, q.value.trim()); else toast('이름을 두 글자 이상 적어 주세요.'); };
-  f.append(el('strong', 'cn', c.name), q, g); box.replaceChildren(f); draw();
+  f.append(q, g); box.replaceChildren(f); draw();
 }
 async function joinAs(c, name) {
   const k = name.replace(/\s/g, ''), o = R.classes.filter(x => x !== c && x.members.some(m => m.name === k)).map(x => x.name);
