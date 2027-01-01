@@ -185,7 +185,7 @@ tab(+sessionStorage.getItem('sm_tab') || 1);
 
 /* 포스터와 링크 */
 const say = t => { $('msg').textContent = t; $('msg').hidden = false; clearTimeout(say.t); say.t = setTimeout(() => $('msg').hidden = true, 3500); };
-const HOME = new URL('./', location.href).href, TITLE = '서울동부교회 시대의 소망 들으며 읽기';
+const HOME = 'https://seouldongbu.github.io/hope/', TITLE = '서울동부교회 시대의 소망 들으며 읽기';
 async function copy(t) {
   try { await navigator.clipboard.writeText(t); }
   catch (e) { const x = el('textarea'); x.value = t; document.body.append(x); x.select(); const ok = document.execCommand('copy'); x.remove(); if (!ok) return say('복사하지 못했습니다. 주소를 길게 눌러 복사해 주세요.'); }
